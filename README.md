@@ -40,6 +40,7 @@ It is built to be **fully reproducible**, allowing everything to be easily redep
 | Home Assistant | [home-assistant/core](https://github.com/home-assistant/core) | Open-source home automation platform |
 | Homepage | [gethomepage/homepage](https://github.com/gethomepage/homepage) | Personal dashboard |
 | ingress-nginx | [kubernetes/ingress-nginx](https://github.com/kubernetes/ingress-nginx) | Ingress controller for Kubernetes using NGINX |
+| LaraPaper | [usetrmnl/larapaper](https://github.com/usetrmnl/larapaper) | Self-hosted TRMNL server (Laravel); alternative to Terminus |
 | Longhorn | [longhorn/longhorn](https://github.com/longhorn/longhorn) | Distributed block storage and backups for Kubernetes |
 | mediamtx | [bluenviron/mediamtx](https://github.com/bluenviron/mediamtx) | RTSP/RTMP/HTTP media streaming server |
 | metrics-server | [kubernetes-sigs/metrics-server](https://github.com/kubernetes-sigs/metrics-server) | Resource metrics API for Kubernetes |

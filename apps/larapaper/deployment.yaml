@@ -1,0 +1,113 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: larapaper
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: larapaper
+  template:
+    metadata:
+      labels:
+        app: larapaper
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        # www-data in the image (serversideup alpine base)
+        runAsUser: 82
+        runAsGroup: 82
+        fsGroup: 82
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        # Makes sure the SQLite file exists on the PVC before the image's AUTORUN
+        # step runs `php artisan migrate` against it (idempotent).
+        - name: db-setup
+          image: ghcr.io/usetrmnl/larapaper:0.51.0
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              [ -f "$DB_DATABASE" ] || touch "$DB_DATABASE"
+              ls -l "$DB_DATABASE"
+          envFrom:
+            - configMapRef:
+                name: larapaper
+          volumeMounts:
+            - name: database
+              mountPath: /var/www/html/database/storage
+      containers:
+        # One container: s6-overlay runs nginx + php-fpm, the Laravel queue worker
+        # and the scheduler; AUTORUN runs migrations and storage:link at boot.
+        - name: larapaper
+          image: ghcr.io/usetrmnl/larapaper:0.51.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: larapaper
+            - secretRef:
+                name: larapaper
+          startupProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            # Headless Chromium renders screens in-process.
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          volumeMounts:
+            - name: database
+              mountPath: /var/www/html/database/storage
+            - name: generated
+              mountPath: /var/www/html/storage/app/public/images/generated
+      volumes:
+        - name: database
+          persistentVolumeClaim:
+            claimName: larapaper-database
+        - name: generated
+          persistentVolumeClaim:
+            claimName: larapaper-generated
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: larapaper
+  labels:
+    app: larapaper
+spec:
+  type: ClusterIP
+  selector:
+    app: larapaper
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
