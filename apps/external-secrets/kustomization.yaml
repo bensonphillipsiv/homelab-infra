@@ -16,3 +16,13 @@ helmCharts:
         create: false
       webhook:
         create: false
+
+# ESO CRDs exceed the 256KiB last-applied-configuration annotation limit
+# with client-side apply; have Argo CD server-side apply them.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: ServerSideApply=true
