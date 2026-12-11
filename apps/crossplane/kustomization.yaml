@@ -3,9 +3,6 @@ kind: Kustomization
 
 namespace: crossplane
 
-resources:
-  - provider.yaml
-
 helmCharts:
   - name: crossplane
     repo: https://charts.crossplane.io/stable
