@@ -44,7 +44,7 @@ kubectl -n terminus get certificate,externalsecret,pvc
 If `db-setup` fails on `CREATE EXTENSION citext` (permission denied because `citext` is not trusted on this build), either run once by hand and delete the pod:
 
 ```bash
-kubectl -n postgres exec postgresql-0 -- psql -U postgres -c "ALTER ROLE terminus SUPERUSER"
+kubectl -n postgres exec pg-1 -c postgres -- psql -U postgres -c "ALTER ROLE terminus SUPERUSER"
 ```
 
 or switch `DATABASE_URL` to `postgres://postgres@…/terminus`.
@@ -88,7 +88,7 @@ The `image_url` host must be exactly `https://terminus.bensonphillips.dev`, whic
 
 | Response | Cause | Fix |
 |----------|-------|-----|
-| 403 `Forbidden` | Blank-UA blocklist (header missing), or, if the body says Rack::Attack, the source address was not private | Find the client address with `kubectl -n ingress-nginx logs deploy/ingress-nginx-controller \| grep api/setup` and add that subnet to `RACK_ATTACK_ALLOWED_SUBNETS` |
+| 403 `Forbidden` | Blank-UA blocklist (header missing), or, if the body says Rack::Attack, the source address was not private | Find the client address with `kubectl -n traefik logs deploy/traefik \| grep api/setup` (enable Traefik access logs first) and add that subnet to `RACK_ATTACK_ALLOWED_SUBNETS` |
 | 503 `Server Error` | Throttle hit (10 `/api/setup` per 3 min per non-safelisted IP) | Same diagnosis as 403 |
 | 404 problem details `#device_setup` | Model sync has not run yet (fallback model `og_plus` missing) | Wait a minute after the worker started, check `kubectl -n terminus logs deploy/terminus -c worker`, confirm egress to trmnl.com |
 | 422 | A header failed the schema | Check MAC case and `FW-Version` format (`X.Y.Z`) |
@@ -135,6 +135,6 @@ After the Glyph's first `/api/setup` it appears as model `og_plus`. Then:
 
 ## Notes
 
-- `RACK_ATTACK_ALLOWED_SUBNETS` is empty on purpose: behind ingress-nginx, a LAN client is seen as a private 192.168.x address and is safelisted by default. Add `100.64.0.0/10` only if the UI is driven over Tailscale and the 300 req / 5 min throttle bites.
+- `RACK_ATTACK_ALLOWED_SUBNETS` is empty on purpose: behind the ingress (Traefik), a LAN client is seen as a private 192.168.x address and is safelisted by default. Add `100.64.0.0/10` only if the UI is driven over Tailscale and the 300 req / 5 min throttle bites.
 - Valkey has no persistence. If Valkey alone restarts while Terminus keeps running, the Sidekiq cron schedules are gone until Terminus restarts: `kubectl -n terminus rollout restart deploy/terminus`.
 - `FIRMWARE_SYNCHRONIZER=false` (no TRMNL hardware here). Model and font sync stay on; the `og_plus` fallback and the fonts come from them, so egress to trmnl.com is required.

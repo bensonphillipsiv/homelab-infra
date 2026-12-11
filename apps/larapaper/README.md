@@ -95,7 +95,7 @@ To restore, scale to 0, copy the file into the PVC (for example with a throwaway
 ## Notes
 
 - `APP_TIMEZONE=UTC` follows upstream's recommendation (Terminus runs `America/Chicago`).
-- `TRUSTED_PROXIES=*` is fine because the Service is ClusterIP and only ingress-nginx reaches it.
+- `TRUSTED_PROXIES=*` is fine because the Service is ClusterIP and only the ingress (Traefik) reaches it.
 - The image's own `TRUSTED_PROXY=cloudflare` default is the serversideup nginx real-IP setting, not Laravel's. It is left alone; access logs will show ingress pod IPs.
 - The optional `byos-transform-runner` sidecar (non-JS transforms; needs `seccomp`/`apparmor` unconfined) is not deployed.
 - `docker/prod/docker-compose.yml` upstream is the reference this deployment mirrors.
