@@ -28,7 +28,7 @@ build_talos:
 bootstrap:
 	@echo "Bootstrapping cluster with ArgoCD and base manifests..."
 	cd $(BOOTSTRAP_DIR) && \
-	doppler run -p talhelper -c env -- bash -c "kustomize build --enable-helm . | envsubst" | kubectl apply -f -
+	doppler run -p talhelper -c env -- bash -c "kustomize build --enable-helm . | envsubst '\$$DOPPLER_TOKEN'" | kubectl apply --server-side --force-conflicts -f -
 
 clean:
 	@echo "Cleaning up generated files..."
