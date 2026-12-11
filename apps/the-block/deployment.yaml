@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: the-block
-        image: ghcr.io/bensonphillipsiv/the_block:latest@sha256:dd14b4c748eac8faf946a3a2074423c8ab04e00e58db8ee24ed575ed688d885c
+        image: ghcr.io/bensonphillipsiv/the_block:latest@sha256:e5379076187d90a4ad43c9a2fcc5d64c0b7d24107e5ae580c1d0f921ee8a2216
         imagePullPolicy: IfNotPresent
         envFrom:
           - configMapRef:
