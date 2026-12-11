@@ -2,7 +2,7 @@
 # CloudNativePG replacement for the Bitnami postgresql chart in this app.
 # PostgreSQL 17 (same major as the Bitnami 17.5 server). Bootstraps by importing
 # the `terminus` database from the Bitnami server; Node-RED's tables are copied
-# into the `nodered` database (database.yaml) by hand during the cutover window.
+# into the `postgres` database by hand during the cutover window.
 # See the PR that introduced this file for the runbook.
 #
 # Never delete this Cluster: its PVCs use the `longhorn` StorageClass
@@ -32,11 +32,17 @@ spec:
     parameters:
       timezone: GMT
       shared_buffers: 64MB
-    # No pg_hba overrides: CNPG's defaults are scram-sha-256 for all network
-    # connections. No trust auth.
+    # Deliberately open, same as the Bitnami server it replaces: any client may
+    # log in as any role (including `postgres`) without a password. The user
+    # accepts this on the LAN. These lines sit after CNPG's fixed rules (local
+    # peer, cert-auth for streaming_replica/pooler) and before its final
+    # scram-sha-256 catch-all, which they therefore shadow.
+    pg_hba:
+      - host all all 0.0.0.0/0 trust
+      - host all all ::/0 trust
 
-  # The postgres superuser has no network login (CNPG default). Apps use the
-  # per-app roles below.
+  # Only controls whether CNPG sets a password for `postgres` and publishes it
+  # in a Secret. Not needed for login under trust auth above.
   enableSuperuserAccess: false
 
   bootstrap:
@@ -44,10 +50,10 @@ spec:
       # Match the source cluster's locale (en_US.UTF-8, libc).
       localeCollate: en_US.UTF-8
       localeCType: en_US.UTF-8
+      # CNPG creates role `terminus` (with a random password in Secret pg-app,
+      # unused under trust) and imports the `terminus` database owned by it.
       database: terminus
       owner: terminus
-      secret:
-        name: pg-terminus
       import:
         type: microservice
         databases:
@@ -67,19 +73,6 @@ spec:
         sslmode: disable
 
   managed:
-    roles:
-      # Initially created by bootstrap.initdb; managed here so password changes
-      # in Doppler propagate.
-      - name: terminus
-        ensure: present
-        login: true
-        passwordSecret:
-          name: pg-terminus
-      - name: nodered
-        ensure: present
-        login: true
-        passwordSecret:
-          name: pg-nodered
     services:
       additional:
         # TEMPORARY address for validating before the cutover. The cutover PR
