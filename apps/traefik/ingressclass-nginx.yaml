@@ -1,0 +1,14 @@
+---
+# Adopted from the removed apps/ingress-nginx (which carried Delete=false so the
+# object survived that app's deletion). Traefik's kubernetesIngressNGINX provider
+# matches Ingresses through this object (controller k8s.io/ingress-nginx).
+# Prune=false/Delete=false: if this app reverts or goes away, the class must stay
+# so a restored ingress-nginx (or Traefik) can pick it up with no gap.
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: nginx
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  controller: k8s.io/ingress-nginx
