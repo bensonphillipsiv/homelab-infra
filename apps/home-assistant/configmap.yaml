@@ -9,13 +9,9 @@ data:
     script: !include scripts.yaml
     frontend:
       themes: !include_dir_merge_named themes
-    http:
-      use_x_forwarded_for: true
-      trusted_proxies:
-        - 192.168.1.0/24
-        - 172.20.0.0/24
-        - 10.42.0.0/16
-        - 10.244.0.0/16
+    # http (use_x_forwarded_for + trusted_proxies 192.168.1.0/24, 172.20.0.0/24,
+    # 10.42.0.0/16, 10.244.0.0/16) was migrated to .storage/http by HA 2026.12
+    # and is now managed under Settings > System > Network.
   scripts.yaml: |-
     startup:
       sequence:
