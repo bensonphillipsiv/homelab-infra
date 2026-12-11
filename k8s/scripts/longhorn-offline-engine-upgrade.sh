@@ -76,7 +76,7 @@ done
 
 pending() { kn get volumes.longhorn.io -o jsonpath='{range .items[*]}{.metadata.name} {.status.state} {.status.currentImage}{"\n"}{end}' | awk -v t="$TARGET" '$3!=t'; }
 log "waiting for engine upgrade to $TARGET"
-for i in $(seq 1 72); do
+for _ in $(seq 1 72); do
   p=$(pending); [ -z "$p" ] && break
   sleep 5
 done
