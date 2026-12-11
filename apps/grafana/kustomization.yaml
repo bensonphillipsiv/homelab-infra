@@ -8,10 +8,20 @@ resources:
 
 helmCharts:
   - name: grafana
-    repo: https://grafana.github.io/helm-charts
-    version: 9.4.5
+    repo: https://grafana-community.github.io/helm-charts
+    version: 15.0.0
     releaseName: grafana
     valuesInline:
+      persistence:
+        enabled: true
+        type: pvc
+        storageClassName: longhorn
+        size: 5Gi
+      # RWO volume: avoid a surge pod that can't attach it during rollouts
+      deploymentStrategy:
+        type: Recreate
+      testFramework:
+        enabled: false
       grafana.ini:
         server:
           root_url: https://192.168.1.122/
