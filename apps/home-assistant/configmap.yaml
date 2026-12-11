@@ -19,7 +19,7 @@ data:
   scripts.yaml: |-
     startup:
       sequence:
-        - service: notify.notify
+        - action: notify.notify
           data:
             message: "Home Assistant has started!"
 ---
