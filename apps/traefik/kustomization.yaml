@@ -3,14 +3,15 @@ kind: Kustomization
 
 namespace: traefik
 
-# Traefik runs next to ingress-nginx (upstream retired March 2026) and serves the
-# existing `nginx`-class Ingresses unchanged through the kubernetesIngressNGINX provider.
-#
-# Side-by-side phase: Traefik is on a TEMPORARY MetalLB IP (192.168.1.125) while
-# ingress-nginx keeps 192.168.1.110. In this phase Traefik must not write Ingress
-# .status (publishService off, publishStatusAddress empty), so ingress-nginx stays
-# the only one setting the address. It also creates no IngressClass: the `nginx`
-# IngressClass stays owned by apps/ingress-nginx, and no `traefik` class is added.
+# Traefik is the cluster's ingress controller on 192.168.1.110. It replaced ingress-nginx
+# (upstream retired March 2026). The kubernetesIngressNGINX provider serves the existing
+# `ingressClassName: nginx` Ingresses and their nginx.ingress.kubernetes.io/* annotations
+# unchanged. It publishes the Ingress .status address from the traefik Service.
+# The `nginx` IngressClass object lives in ingressclass-nginx.yaml; the provider ignores
+# nginx-class Ingresses if that object doesn't exist.
+resources:
+  - ingressclass-nginx.yaml
+
 helmCharts:
   - name: traefik
     repo: https://traefik.github.io/charts
@@ -33,12 +34,11 @@ helmCharts:
           controllerClass: k8s.io/ingress-nginx
           ingressClass: nginx
           publishService:
-            enabled: false
-          publishStatusAddress: ""
+            enabled: true
           # Parity with ingress-nginx (proxy-request-buffering on by default). Traefik only
           # enforces proxy-body-size (default 1m, 32m on terminus/larapaper) when
           # request buffering is on. Without it, request bodies have no size limit.
           proxyRequestBuffering: true
       service:
         annotations:
-          metallb.io/loadBalancerIPs: 192.168.1.125
+          metallb.io/loadBalancerIPs: 192.168.1.110
