@@ -18,3 +18,9 @@ helmCharts:
         defaultClassReplicaCount: 3
       longhornUI:
         replicas: 1
+      defaultSettings:
+        # Let Longhorn upgrade volume engines to the default engine image
+        # automatically after a Longhorn upgrade. Healthy attached volumes are
+        # live-upgraded; detached volumes are upgraded offline. Degraded
+        # attached volumes are skipped until they are detached.
+        concurrentAutomaticEngineUpgradePerNodeLimit: 3
