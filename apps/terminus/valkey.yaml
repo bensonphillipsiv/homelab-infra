@@ -22,7 +22,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: valkey
-          image: valkey/valkey:9.1-alpine
+          image: valkey/valkey:9.2.2-alpine
           imagePullPolicy: IfNotPresent
           args:
             - valkey-server
