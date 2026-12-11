@@ -1,22 +1,96 @@
 {
-  "baseBranches": ["main"],
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "baseBranchPatterns": ["main"],
   "rebaseWhen": "conflicted",
   "labels": ["dependencies"],
-  "automergeStrategy": "merge-commit",
-  "prHourlyLimit": 2,
-
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "prHourlyLimit": 4,
   "kubernetes": {
-    "managerFilePatterns": [
-      "/\\.yaml$/"
-    ]
+    "managerFilePatterns": ["/\\.yaml$/"]
   },
   "helm-values": {
-    "managerFilePatterns": [
-      "/\\.yaml$/"
-    ]
-  }
+    "managerFilePatterns": ["/\\.yaml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Talos version in talhelper config",
+      "managerFilePatterns": ["/^k8s/talos/talconfig\\.yaml$/"],
+      "matchStrings": ["talosVersion:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "siderolabs/talos",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Kubernetes version in talhelper config",
+      "managerFilePatterns": ["/^k8s/talos/talconfig\\.yaml$/"],
+      "matchStrings": ["kubernetesVersion:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "kubernetes/kubernetes",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Major updates wait for approval on the Dependency Dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Talos/Kubernetes are applied by hand with talhelper; only raise PRs on request",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["siderolabs/talos", "kubernetes/kubernetes"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Step through longhorn and cert-manager one minor at a time",
+      "matchPackageNames": ["longhorn", "cert-manager"],
+      "separateMultipleMinor": true
+    },
+    {
+      "description": "ingress-nginx is being replaced by Traefik",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["ingress-nginx"],
+      "enabled": false
+    },
+    {
+      "description": "Bitnami postgresql chart is frozen until the CloudNativePG migration",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["postgresql"],
+      "matchRegistryUrls": ["https://charts.bitnami.com/bitnami"],
+      "enabled": false
+    },
+    {
+      "description": "Group TRMNL server images (Terminus, LaraPaper)",
+      "matchPackageNames": ["ghcr.io/usetrmnl/**"],
+      "groupName": "usetrmnl"
+    },
+    {
+      "description": "Automerge GitHub Actions digest and patch updates",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest", "pinDigest", "patch"],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "Automerge low-risk Helm chart patch updates (not core platform charts)",
+      "matchDatasources": ["helm"],
+      "matchUpdateTypes": ["patch"],
+      "matchPackageNames": [
+        "!argo-cd",
+        "!longhorn",
+        "!cert-manager",
+        "!metallb",
+        "!external-secrets",
+        "!tailscale-operator",
+        "!traefik",
+        "!ingress-nginx",
+        "!postgresql"
+      ],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    }
+  ]
 }
