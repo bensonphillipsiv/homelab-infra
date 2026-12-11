@@ -35,6 +35,10 @@ helmCharts:
           publishService:
             enabled: false
           publishStatusAddress: ""
+          # Parity with ingress-nginx (proxy-request-buffering on by default). Traefik only
+          # enforces proxy-body-size (default 1m, 32m on terminus/larapaper) when
+          # request buffering is on. Without it, request bodies have no size limit.
+          proxyRequestBuffering: true
       service:
         annotations:
           metallb.io/loadBalancerIPs: 192.168.1.125
