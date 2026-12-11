@@ -31,28 +31,34 @@ data:
             icon: home-assistant-alt
         - Node Red:
             href: http://node-red.bensonphillips.dev
-            ping: http://192.168.1.100:1880
+            # ICMP to a MetalLB VIP gets no reply, so check the HTTP port on the LB IP.
+            siteMonitor: http://192.168.1.115:1880
             icon: node-red
         - ESP Home:
             href: https://esphome.bensonphillips.dev
-            siteMonitor: http://esphome.esphome.svc.cluster.local:3000
+            siteMonitor: http://esphome.esphome.svc.cluster.local:8123
             icon: esphome
         - MQTT:
             href: http://mqtt.bensonphillips.dev
-            ping: http://mqtt-emqx-headless.mqtt.svc.cluster.local
+            ping: mqtt-emqx-headless.mqtt.svc.cluster.local
             icon: emqx
         - Tailscale:
             href: https://login.tailscale.com/admin/machines
-            ping: https://tailscale.com
+            ping: tailscale.com
             icon: tailscale-light
     - Mangement:
         - Argo CD:
             href: http://argocd.bensonphillips.dev
             siteMonitor: https://argocd-server.argocd.svc.cluster.local
             icon: argo-cd
-            widget:
-              type: argocd
-              url: https://argocd-server.argocd.svc.cluster.local
+            # TODO: the argocd widget needs `key` (an API token). Create a read-only
+            # Argo CD account with the apiKey capability (accounts.readonly: apiKey,
+            # policy "g, readonly, role:readonly"), put its token in Doppler, then
+            # restore:
+            #   widget:
+            #     type: argocd
+            #     url: https://argocd-server.argocd.svc.cluster.local
+            #     key: "{{HOMEPAGE_VAR_ARGOCD_KEY}}"
         - Longhorn:
             href: http://longhorn.bensonphillips.dev
             siteMonitor: http://longhorn-frontend.longhorn.svc.cluster.local
