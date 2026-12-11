@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
       - name: home-gpt
-        image: ghcr.io/bensonphillipsiv/homegpt:latest
-        imagePullPolicy: Always
+        image: ghcr.io/bensonphillipsiv/homegpt:latest@sha256:03d6332405536e784edb8e7209f4954cca0a497b63d15e8840634e35b5043b6f
+        imagePullPolicy: IfNotPresent
         envFrom:
           - configMapRef:
               name: home-gpt
