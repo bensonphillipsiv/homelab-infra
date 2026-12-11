@@ -3,6 +3,13 @@ kind: Kustomization
 
 namespace: postgres
 
+# CloudNativePG cluster that replaces the Bitnami chart below (runs alongside
+# it until the cutover).
+resources:
+  - externalSecret.yaml
+  - cluster.yaml
+  - database.yaml
+
 helmCharts:
   - name: postgresql
     repo: https://charts.bitnami.com/bitnami

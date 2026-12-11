@@ -1,0 +1,94 @@
+---
+# CloudNativePG replacement for the Bitnami postgresql chart in this app.
+# PostgreSQL 17 (same major as the Bitnami 17.5 server). Bootstraps by importing
+# the `terminus` database from the Bitnami server; Node-RED's tables are copied
+# into the `nodered` database (database.yaml) by hand during the cutover window.
+# See the PR that introduced this file for the runbook.
+#
+# Never delete this Cluster: its PVCs use the `longhorn` StorageClass
+# (reclaimPolicy: Delete) and go with it.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-trixie
+  # Single instance: a primary PDB would block node drains (Talos upgrades).
+  enablePDB: false
+
+  storage:
+    storageClass: longhorn
+    size: 8Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+  postgresql:
+    parameters:
+      timezone: GMT
+      shared_buffers: 64MB
+    # No pg_hba overrides: CNPG's defaults are scram-sha-256 for all network
+    # connections. No trust auth.
+
+  # The postgres superuser has no network login (CNPG default). Apps use the
+  # per-app roles below.
+  enableSuperuserAccess: false
+
+  bootstrap:
+    initdb:
+      # Match the source cluster's locale (en_US.UTF-8, libc).
+      localeCollate: en_US.UTF-8
+      localeCType: en_US.UTF-8
+      database: terminus
+      owner: terminus
+      secret:
+        name: pg-terminus
+      import:
+        type: microservice
+        databases:
+          - terminus
+        source:
+          externalCluster: bitnami
+
+  externalClusters:
+    # The Bitnami server, which trusts every connection (empty password).
+    # Only used once, for the bootstrap import.
+    - name: bitnami
+      connectionParameters:
+        host: postgresql.postgres.svc.cluster.local
+        port: "5432"
+        user: postgres
+        dbname: postgres
+        sslmode: disable
+
+  managed:
+    roles:
+      # Initially created by bootstrap.initdb; managed here so password changes
+      # in Doppler propagate.
+      - name: terminus
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-terminus
+      - name: nodered
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-nodered
+    services:
+      additional:
+        # TEMPORARY address for validating before the cutover. The cutover PR
+        # renames it to `postgresql` on 192.168.1.113.
+        - selectorType: rw
+          serviceTemplate:
+            metadata:
+              name: pg-lb
+              annotations:
+                metallb.io/loadBalancerIPs: 192.168.1.127
+            spec:
+              type: LoadBalancer
