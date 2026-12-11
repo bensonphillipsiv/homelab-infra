@@ -11,7 +11,7 @@ resources:
 helmCharts:
   - name: longhorn
     repo: https://charts.longhorn.io
-    version: 1.9.2
+    version: 1.10.5
     releaseName: longhorn
     valuesInline:
       persistence:
