@@ -11,5 +11,13 @@ resources:
 helmCharts:
   - name: metallb
     repo: https://metallb.github.io/metallb
-    version: 0.15.2
+    version: 0.16.2
     releaseName: metallb
+    valuesInline:
+      # L2-only: run the speaker in native mode, no FRR / frr-k8s.
+      # (0.16 made frr-k8s the default backend.)
+      frrk8s:
+        enabled: false
+      speaker:
+        frr:
+          enabled: false
