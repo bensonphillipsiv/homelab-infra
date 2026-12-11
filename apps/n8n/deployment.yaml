@@ -16,6 +16,9 @@ spec:
         app: n8n
     spec:
       automountServiceAccountToken: true
+      # Without this Kubernetes injects N8N_PORT=tcp://<svc-ip>:80 (from the
+      # Service named n8n), which n8n reads as its own port setting.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -24,12 +27,15 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: n8n
-          image: docker.n8n.io/n8nio/n8n:1.123.1
+          image: docker.n8n.io/n8nio/n8n:2.50.9
           ports:
             - containerPort: 5678
           env:
             - name: DB_SQLITE_VACUUM_ON_STARTUP
               value: "true"
+            # Read-connection pool for the WAL-mode SQLite driver (n8n default 3).
+            - name: DB_SQLITE_POOL_SIZE
+              value: "3"
             - name: GENERIC_TIMEZONE
               value: "America/Chicago"
             - name: N8N_SECURE_COOKIE
