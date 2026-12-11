@@ -9,6 +9,19 @@ helmCharts:
     version: 16.7.21
     releaseName: postgresql
     valuesInline:
+      global:
+        security:
+          # bitnamilegacy is a non-default repo; the chart refuses it otherwise.
+          allowInsecureImages: true
+      # docker.io/bitnami/postgresql:17.5.0-debian-12-r20 was removed from
+      # Docker Hub (Bitnami catalog change). The identical image (same digest)
+      # lives on in bitnamilegacy. Pinned by digest; interim until the
+      # CloudNativePG migration.
+      image:
+        registry: docker.io
+        repository: bitnamilegacy/postgresql
+        tag: 17.5.0-debian-12-r20
+        digest: sha256:42a8200d35971f931b869ef5252d996e137c6beb4b8f1b6d2181dc7d1b6f62e0
       auth:
         enablePostgresUser: true
         postgresPassword: ""
