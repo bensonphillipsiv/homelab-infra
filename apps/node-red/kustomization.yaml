@@ -9,9 +9,14 @@ resources:
 helmCharts:
   - name: node-red
     repo: https://schwarzit.github.io/node-red-chart
-    version: 0.34.0
+    version: 0.40.2
     releaseName: node-red
     valuesInline:
+      # Chart default image is Node 20 (EOL); pin a Node 22 build.
+      image:
+        tag: 4.1.18-22
+      # Never run two instances of the flows at once (RWO PVC, HA automations).
+      deploymentStrategy: Recreate
       env:
         - name: TZ
           value: America/Chicago
