@@ -9,9 +9,9 @@ data:
   APP_URL: "https://larapaper.bensonphillips.dev"
   # Upstream recommends UTC; device sleep windows / schedules are set per device in the UI.
   APP_TIMEZONE: "UTC"
-  # TLS terminates at ingress-nginx; the pod only sees plain HTTP from the ingress pods.
+  # TLS terminates at the ingress (Traefik); the pod only sees plain HTTP from the ingress pods.
   FORCE_HTTPS: "true"
-  # The Service is ClusterIP and only reachable through ingress-nginx, so trusting
+  # The Service is ClusterIP and only reachable through the ingress (Traefik), so trusting
   # any proxy is safe and avoids pinning the pod CIDR.
   TRUSTED_PROXIES: "*"
   LOG_CHANNEL: "stderr"
