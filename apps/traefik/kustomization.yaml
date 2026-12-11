@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: traefik
+
+# Traefik runs next to ingress-nginx (upstream retired March 2026) and serves the
+# existing `nginx`-class Ingresses unchanged through the kubernetesIngressNGINX provider.
+#
+# Side-by-side phase: Traefik is on a TEMPORARY MetalLB IP (192.168.1.125) while
+# ingress-nginx keeps 192.168.1.110. In this phase Traefik must not write Ingress
+# .status (publishService off, publishStatusAddress empty), so ingress-nginx stays
+# the only one setting the address. It also creates no IngressClass: the `nginx`
+# IngressClass stays owned by apps/ingress-nginx, and no `traefik` class is added.
+helmCharts:
+  - name: traefik
+    repo: https://traefik.github.io/charts
+    version: 43.2.0
+    releaseName: traefik
+    namespace: traefik
+    valuesInline:
+      global:
+        checkNewVersion: false
+        sendAnonymousUsage: false
+      ingressClass:
+        enabled: false
+      providers:
+        kubernetesCRD:
+          enabled: false
+        kubernetesIngress:
+          enabled: false
+        kubernetesIngressNGINX:
+          enabled: true
+          controllerClass: k8s.io/ingress-nginx
+          ingressClass: nginx
+          publishService:
+            enabled: false
+          publishStatusAddress: ""
+      service:
+        annotations:
+          metallb.io/loadBalancerIPs: 192.168.1.125
