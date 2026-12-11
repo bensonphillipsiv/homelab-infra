@@ -26,7 +26,7 @@ spec:
         # Makes sure the SQLite file exists on the PVC before the image's AUTORUN
         # step runs `php artisan migrate` against it (idempotent).
         - name: db-setup
-          image: ghcr.io/usetrmnl/larapaper:0.51.0
+          image: ghcr.io/usetrmnl/larapaper:0.51.1
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:
@@ -44,7 +44,7 @@ spec:
         # One container: s6-overlay runs nginx + php-fpm, the Laravel queue worker
         # and the scheduler; AUTORUN runs migrations and storage:link at boot.
         - name: larapaper
-          image: ghcr.io/usetrmnl/larapaper:0.51.0
+          image: ghcr.io/usetrmnl/larapaper:0.51.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
