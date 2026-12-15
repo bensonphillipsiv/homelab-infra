@@ -1,0 +1,33 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: whisperlivekit
+  labels:
+    app: whisperlivekit
+  annotations:
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # WebSockets: Traefik's ingress-nginx provider puts a 60 s per-read and per-write
+    # deadline on the upstream connection by default; raise it as apps/home-gpt does
+    # (and as WhisperLiveKit's own nginx example does with proxy_read_timeout 3600s).
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - whisper.bensonphillips.dev
+      secretName: letsencrypt
+  rules:
+    - host: whisper.bensonphillips.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: whisperlivekit
+                port:
+                  name: http
+---
