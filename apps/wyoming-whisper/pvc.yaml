@@ -1,0 +1,14 @@
+---
+# Models (downloaded from Hugging Face on first start) and the library caches the
+# image points at /data (HF_HOME, XDG_CACHE_HOME).
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: wyoming-whisper-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---

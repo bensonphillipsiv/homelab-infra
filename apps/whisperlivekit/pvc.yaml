@@ -1,0 +1,14 @@
+---
+# Model caches: Hugging Face (faster-whisper encoder) under huggingface/,
+# the Whisper decoder checkpoint under whisper/.
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: whisperlivekit-cache
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---

@@ -1,0 +1,90 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whisperlivekit
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: whisperlivekit
+  template:
+    metadata:
+      labels:
+        app: whisperlivekit
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: whisperlivekit
+          image: ghcr.io/quentinfuxa/whisperlivekit:v0.2.28-cpu-diarization-sortformer
+          imagePullPolicy: IfNotPresent
+          # The image's ENTRYPOINT is `wlk --host 0.0.0.0`; these args replace its CMD (`--model tiny`).
+          args:
+            - --model
+            - base.en
+            - --language
+            - en
+            - --log-level
+            - INFO
+            # The server is open and defaults to 64; the Glyph is its only client.
+            - --max-concurrent-sessions
+            - "4"
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          # The port opens only after the model is loaded and warmed up (the engine is built
+          # in the app's lifespan, before uvicorn binds), so /health refuses until ready.
+          # First start also downloads the model into /root/.cache.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          # First guess; see README.
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+          volumeMounts:
+            - name: cache
+              mountPath: /root/.cache
+      volumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: whisperlivekit-cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: whisperlivekit
+  labels:
+    app: whisperlivekit
+spec:
+  type: ClusterIP
+  selector:
+    app: whisperlivekit
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+---

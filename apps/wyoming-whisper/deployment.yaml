@@ -1,0 +1,91 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wyoming-whisper
+spec:
+  replicas: 1
+  # One RWO volume holds the models: never surge a second pod during rollouts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wyoming-whisper
+  template:
+    metadata:
+      labels:
+        app: wyoming-whisper
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: wyoming-whisper
+          image: rhasspy/wyoming-whisper:3.12.0
+          imagePullPolicy: IfNotPresent
+          # Appended to the image entrypoint (docker_run.sh), which adds
+          # --uri tcp://0.0.0.0:10300 --data-dir /data --device cpu.
+          # --model is required: without it, --stt-library auto serves English
+          # with sherpa (Fluid Speech Pro) instead of Whisper.
+          args: ["--model", "base-int8", "--language", "en"]
+          ports:
+            - name: wyoming
+              containerPort: 10300
+              protocol: TCP
+          # The server binds 10300 only once the model is loaded (downloaded on
+          # first start), so a TCP connect is enough for startup and readiness:
+          # it shows the model is loaded. Liveness runs the image's own check
+          # (Describe -> Info round trip), which also catches a wedged event loop
+          # that still accepts connections, with the image HEALTHCHECK's
+          # interval, timeout and retries.
+          startupProbe:
+            tcpSocket:
+              port: wyoming
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: wyoming
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - /usr/src/.venv/bin/python3
+                - -m
+                - wyoming_faster_whisper.health_check
+            periodSeconds: 30
+            timeoutSeconds: 20
+            failureThreshold: 3
+          # A first guess: see README.md.
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 3Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wyoming-whisper-data
+---
+# Raw TCP (Wyoming has no TLS and no authentication): LAN only, no ingress.
+apiVersion: v1
+kind: Service
+metadata:
+  name: wyoming-whisper
+  labels:
+    app: wyoming-whisper
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.116
+spec:
+  type: LoadBalancer
+  selector:
+    app: wyoming-whisper
+  ports:
+    - name: wyoming
+      port: 10300
+      targetPort: wyoming
+      protocol: TCP
+---

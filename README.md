@@ -50,5 +50,7 @@ It is built to be **fully reproducible**, allowing everything to be easily redep
 | Traefik | [traefik/traefik](https://github.com/traefik/traefik) | Ingress controller (replaced the retired ingress-nginx) |
 | Tailscale | [tailscale/tailscale](https://github.com/tailscale/tailscale) | VPN based on WireGuard |
 | Terminus | [usetrmnl/terminus](https://github.com/usetrmnl/terminus) | Self-hosted TRMNL server; dashboard source for the Glyph |
+| WhisperLiveKit | [QuentinFuxa/WhisperLiveKit](https://github.com/QuentinFuxa/WhisperLiveKit) | Streaming speech-to-text (Deepgram-compatible WebSocket) for the Glyph |
+| Wyoming Whisper | [OHF-Voice/wyoming-faster-whisper](https://github.com/OHF-Voice/wyoming-faster-whisper) | Wyoming speech-to-text server (faster-whisper) for Home Assistant and the Glyph |
 
 ---
