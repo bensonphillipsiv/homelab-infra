@@ -19,7 +19,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: wyoming-whisper
-          image: rhasspy/wyoming-whisper:3.12.0
+          image: rhasspy/wyoming-whisper:3.13.0
           imagePullPolicy: IfNotPresent
           # Appended to the image entrypoint (docker_run.sh), which adds
           # --uri tcp://0.0.0.0:10300 --data-dir /data --device cpu.
