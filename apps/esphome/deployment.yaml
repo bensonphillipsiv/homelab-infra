@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: esphome
-        image: ghcr.io/esphome/esphome:2026.11.3
+        image: ghcr.io/esphome/esphome:2026.12.2
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
