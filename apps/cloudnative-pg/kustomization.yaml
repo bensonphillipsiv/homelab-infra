@@ -8,7 +8,7 @@ helmCharts:
     repo: https://cloudnative-pg.github.io/charts
     # Operator 1.30.x: K8s 1.33 is in its tested matrix (no CNPG release still
     # in support lists 1.33 as officially supported; 1.29.x went EOL Sep 2026).
-    version: 0.29.2
+    version: 0.30.0
     releaseName: cnpg
     # Explicit so Argo's bundled (older) kustomize renders the same namespace
     # into webhook/RBAC references as local kustomize >= 5.8.
