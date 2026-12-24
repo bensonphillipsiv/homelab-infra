@@ -15,7 +15,7 @@ resources:
 helmCharts:
   - name: traefik
     repo: https://traefik.github.io/charts
-    version: 43.2.0
+    version: 43.4.0
     releaseName: traefik
     namespace: traefik
     valuesInline:
